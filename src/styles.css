@@ -137,3 +137,50 @@ body {
   line-height: 1.35;
 }
 
+.alert {
+  margin-top: 12px;
+  border: 1px solid rgba(255, 120, 120, 0.35);
+  background: rgba(255, 120, 120, 0.12);
+  color: rgba(255, 230, 230, 0.92);
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.candidate {
+  margin-top: 14px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.candidateRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.candidateLogin {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.hintLink {
+  display: inline-block;
+  font-size: 12px;
+  color: rgba(160, 195, 255, 0.92);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.hintLink:hover {
+  text-decoration: underline;
+}
