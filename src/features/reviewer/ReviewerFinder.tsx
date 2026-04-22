@@ -19,10 +19,16 @@ function parseRepoFullName(value: string) {
 function formatGithubError(error: unknown) {
   const e = error as any;
   const status = e?.status;
+  const message =
+    typeof e?.data?.message === "string" ? (e.data.message as string) : "";
   if (status === 404) return "Репозиторий не найден или нет доступа (404).";
   if (status === 401) return "Не авторизовано (401).";
-  if (status === 403)
+  if (status === 403) {
+    if (message.toLowerCase().includes("rate limit")) {
+      return "Превышен rate limit GitHub API (403). Добавь token в Settings.";
+    }
     return "Доступ запрещён или превышен лимит запросов (403).";
+  }
   if (status === 429) return "Слишком много запросов (429).";
   if (typeof status === "number") return `Ошибка GitHub API (${status}).`;
   return "Не удалось выполнить запрос к GitHub API.";

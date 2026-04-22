@@ -4,6 +4,7 @@ import {
   selectBlacklistRaw,
   selectLogin,
   selectRepo,
+  selectToken,
   settingsActions
 } from "../../store/settingsSlice";
 import { isValidRepoFullName } from "./repoValidation";
@@ -12,6 +13,7 @@ export function SettingsPanel() {
   const dispatch = useAppDispatch();
   const login = useAppSelector(selectLogin);
   const repo = useAppSelector(selectRepo);
+  const token = useAppSelector(selectToken);
   const blacklistRaw = useAppSelector(selectBlacklistRaw);
 
   const [open, setOpen] = useState(true);
@@ -60,6 +62,23 @@ export function SettingsPanel() {
           </label>
 
           <label className="label">
+            token (опционально)
+            <input
+              className="input"
+              value={token}
+              onChange={(e) => dispatch(settingsActions.setToken(e.target.value))}
+              placeholder="ghp_..."
+              autoComplete="off"
+              spellCheck={false}
+              type="password"
+            />
+            <div className="hint">
+              Если указать Personal Access Token, лимит GitHub API вырастет с 60 до
+              5000 запросов/час. Токен хранится только в localStorage.
+            </div>
+          </label>
+
+          <label className="label">
             blacklist (через запятую)
             <input
               className="input"
@@ -73,7 +92,7 @@ export function SettingsPanel() {
             />
             <div className="hint">
               На следующем шаге этот список будет использоваться для фильтрации
-              кандидатов.
+              кандидатов. Можно и JSON-массив, например: ["bot1","bot2"].
             </div>
           </label>
         </div>
@@ -81,4 +100,3 @@ export function SettingsPanel() {
     </div>
   );
 }
-
