@@ -127,7 +127,7 @@ export function ReviewerFinder() {
       if (!contributors.length) {
         dispatch(
           reviewerActions.setError(
-            "В репозитории нет контрибьютеров или GitHub API вернул пустой список."
+            "GitHub API вернул пустой список контрибьютеров. Возможные причины: нет публичных контрибьютеров, нет доступа к репозиторию, или контрибьютеры скрыты."
           )
         );
         return;
@@ -138,13 +138,32 @@ export function ReviewerFinder() {
         blacklist.map((v) => v.trim().toLowerCase()).filter(Boolean)
       );
 
+      let excludedSelf = 0;
+      let excludedBlacklist = 0;
+
       const candidates = contributors.filter((c) => {
         const candidateLogin = c.login?.toLowerCase?.() ?? "";
         if (!candidateLogin) return false;
-        if (self && candidateLogin === self) return false;
-        if (blacklistSet.has(candidateLogin)) return false;
+        if (self && candidateLogin === self) {
+          excludedSelf += 1;
+          return false;
+        }
+        if (blacklistSet.has(candidateLogin)) {
+          excludedBlacklist += 1;
+          return false;
+        }
         return true;
       });
+
+      dispatch(
+        reviewerActions.setLastRun({
+          repoFullName: repoFullName.trim(),
+          totalContributors: contributors.length,
+          excludedSelf,
+          excludedBlacklist,
+          candidatesCount: candidates.length
+        })
+      );
 
       if (!candidates.length) {
         dispatch(
@@ -212,6 +231,31 @@ export function ReviewerFinder() {
       {!canSearch && repoFullName.trim() ? (
         <div className="hint mt8">
           repo должен быть в формате <b>owner/repo</b>
+        </div>
+      ) : null}
+
+      {state.lastRun ? (
+        <div className="stats">
+          <div className="statsRow">
+            <span className="statsKey">repo</span>
+            <span className="statsVal">{state.lastRun.repoFullName}</span>
+          </div>
+          <div className="statsRow">
+            <span className="statsKey">contributors</span>
+            <span className="statsVal">{state.lastRun.totalContributors}</span>
+          </div>
+          <div className="statsRow">
+            <span className="statsKey">excluded self</span>
+            <span className="statsVal">{state.lastRun.excludedSelf}</span>
+          </div>
+          <div className="statsRow">
+            <span className="statsKey">excluded blacklist</span>
+            <span className="statsVal">{state.lastRun.excludedBlacklist}</span>
+          </div>
+          <div className="statsRow">
+            <span className="statsKey">candidates</span>
+            <span className="statsVal">{state.lastRun.candidatesCount}</span>
+          </div>
         </div>
       ) : null}
 

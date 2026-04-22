@@ -188,3 +188,33 @@ body {
 .hintLink:hover {
   text-decoration: underline;
 }
+
+.stats {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.statsRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.statsKey {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.statsVal {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.86);
+  word-break: break-word;
+  text-align: right;
+}

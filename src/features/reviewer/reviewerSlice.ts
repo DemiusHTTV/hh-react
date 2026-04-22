@@ -7,6 +7,13 @@ export type ReviewerState = {
   candidates: GithubContributor[];
   currentIndex: number;
   selected: GithubContributor | null;
+  lastRun: {
+    repoFullName: string;
+    totalContributors: number;
+    excludedSelf: number;
+    excludedBlacklist: number;
+    candidatesCount: number;
+  } | null;
   error: string | null;
 };
 
@@ -15,6 +22,7 @@ const initialState: ReviewerState = {
   candidates: [],
   currentIndex: 0,
   selected: null,
+  lastRun: null,
   error: null
 };
 
@@ -31,11 +39,18 @@ const slice = createSlice({
       state.selected = null;
       state.candidates = [];
       state.currentIndex = 0;
+      state.lastRun = null;
     },
     setCandidates(state, action: PayloadAction<GithubContributor[]>) {
       state.candidates = action.payload;
       state.currentIndex = 0;
       state.status = "animating";
+    },
+    setLastRun(
+      state,
+      action: PayloadAction<NonNullable<ReviewerState["lastRun"]>>
+    ) {
+      state.lastRun = action.payload;
     },
     setCurrentIndex(state, action: PayloadAction<number>) {
       state.currentIndex = action.payload;
@@ -64,4 +79,3 @@ export const selectCurrentCandidate = (state: RootState) => {
   if (!candidates.length) return null;
   return candidates[currentIndex % candidates.length] ?? null;
 };
-
