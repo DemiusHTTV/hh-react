@@ -27,6 +27,16 @@ function formatGithubError(error: unknown, rateLimit: RateLimitLike) {
   const status = e?.status;
   const message =
     typeof e?.data?.message === "string" ? (e.data.message as string) : "";
+  const rawError = typeof e?.error === "string" ? (e.error as string) : "";
+
+  if (status === "FETCH_ERROR") {
+    return rawError
+      ? `Сетевая ошибка при запросе к GitHub API: ${rawError}`
+      : "Сетевая ошибка при запросе к GitHub API.";
+  }
+  if (status === "PARSING_ERROR") {
+    return "Не удалось разобрать ответ GitHub API (PARSING_ERROR).";
+  }
   if (status === 404) return "Репозиторий не найден или нет доступа (404).";
   if (status === 401) return "Не авторизовано (401).";
   if (status === 403) {
@@ -42,6 +52,7 @@ function formatGithubError(error: unknown, rateLimit: RateLimitLike) {
     return "Доступ запрещён или превышен лимит запросов (403).";
   }
   if (status === 429) return "Слишком много запросов (429).";
+  if (status === 422) return "Некорректный запрос к GitHub API (422).";
   if (typeof status === "number") return `Ошибка GitHub API (${status}).`;
   return "Не удалось выполнить запрос к GitHub API.";
 }
