@@ -1,6 +1,7 @@
 import { SettingsPanel } from "./features/settings/SettingsPanel";
 import { useAppSelector } from "./store/hooks";
 import { selectLogin } from "./store/settingsSlice";
+import { ReviewerFinder } from "./features/reviewer/ReviewerFinder";
 
 export function App() {
   const login = useAppSelector(selectLogin);
@@ -20,17 +21,9 @@ export function App() {
         </section>
 
         <section className="card">
-          <h2 className="h2">Поиск ревьюера</h2>
-          <p className="muted">
-            На следующем шаге добавлю запросы к GitHub API, фильтрацию и анимацию
-            перебора кандидатов.
-          </p>
-          <button className="button" type="button" disabled>
-            Найти ревьюера
-          </button>
+          <ReviewerFinder />
         </section>
       </main>
     </div>
   );
 }
-

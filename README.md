@@ -11,3 +11,6 @@
 
 На первом шаге реализованы настройки (Settings) и сохранение в `localStorage`.
 
+## Token
+
+Можно указать GitHub Personal Access Token в настройках (поле `token`) — это повышает лимит запросов к GitHub API с 60 до 5000 запросов/час.

@@ -17,6 +17,7 @@ export function loadPersistedSettings(): SettingsPersisted | null {
     return {
       login: typeof maybe.login === "string" ? maybe.login : "",
       repo: typeof maybe.repo === "string" ? maybe.repo : "",
+      token: typeof maybe.token === "string" ? maybe.token : "",
       blacklistRaw:
         typeof maybe.blacklistRaw === "string" ? maybe.blacklistRaw : ""
     };
@@ -45,6 +46,7 @@ export function setupSettingsPersistence(store: Store) {
       last &&
       last.login === next.login &&
       last.repo === next.repo &&
+      last.token === next.token &&
       last.blacklistRaw === next.blacklistRaw
     ) {
       return;
@@ -58,4 +60,3 @@ export function setupSettingsPersistence(store: Store) {
     }, 150);
   });
 }
-
