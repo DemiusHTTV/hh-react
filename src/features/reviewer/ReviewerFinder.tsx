@@ -3,6 +3,7 @@ import { type GithubContributor, useLazyGetContributorsQuery } from "../../store
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import { selectBlacklist, selectLogin, selectRepo } from "../../store/settingsSlice";
 import { isValidRepoFullName } from "../settings/repoValidation";
+import { selectGithubRateLimit } from "../github/githubSlice";
 import {
   reviewerActions,
   selectCurrentCandidate,
@@ -16,7 +17,12 @@ function parseRepoFullName(value: string) {
   return { owner, repo };
 }
 
-function formatGithubError(error: unknown) {
+type RateLimitLike = {
+  remaining: number | null;
+  resetEpochSeconds: number | null;
+};
+
+function formatGithubError(error: unknown, rateLimit: RateLimitLike) {
   const e = error as any;
   const status = e?.status;
   const message =
@@ -24,8 +30,14 @@ function formatGithubError(error: unknown) {
   if (status === 404) return "Репозиторий не найден или нет доступа (404).";
   if (status === 401) return "Не авторизовано (401).";
   if (status === 403) {
-    if (message.toLowerCase().includes("rate limit")) {
-      return "Превышен rate limit GitHub API (403). Добавь token в Settings.";
+    const remaining = rateLimit.remaining;
+    if (message.toLowerCase().includes("rate limit") || remaining === 0) {
+      const resetText = rateLimit.resetEpochSeconds
+        ? ` (reset: ${new Date(rateLimit.resetEpochSeconds * 1000).toLocaleString(
+            "ru-RU"
+          )})`
+        : "";
+      return `Превышен rate limit GitHub API (403). Добавь token в Settings.${resetText}`;
     }
     return "Доступ запрещён или превышен лимит запросов (403).";
   }
@@ -39,6 +51,7 @@ export function ReviewerFinder() {
   const login = useAppSelector(selectLogin);
   const repoFullName = useAppSelector(selectRepo);
   const blacklist = useAppSelector(selectBlacklist);
+  const rateLimit = useAppSelector(selectGithubRateLimit);
 
   const state = useAppSelector(selectReviewerState);
   const current = useAppSelector(selectCurrentCandidate);
@@ -49,6 +62,23 @@ export function ReviewerFinder() {
     if (!repoFullName.trim()) return false;
     return isValidRepoFullName(repoFullName);
   }, [repoFullName]);
+
+  const rateLimitText = useMemo(() => {
+    const { remaining, limit, resetEpochSeconds } = rateLimit;
+    if (remaining == null && limit == null) return null;
+    const base =
+      remaining != null && limit != null
+        ? `Rate limit: ${remaining}/${limit}`
+        : remaining != null
+          ? `Rate limit remaining: ${remaining}`
+          : limit != null
+            ? `Rate limit: ${limit}`
+            : null;
+    if (!base) return null;
+    if (!resetEpochSeconds) return base;
+    const resetDate = new Date(resetEpochSeconds * 1000);
+    return `${base} (reset: ${resetDate.toLocaleString("ru-RU")})`;
+  }, [rateLimit]);
 
   const animationTimerRef = useRef<number | null>(null);
   const stopTimer = useCallback(() => {
@@ -142,9 +172,9 @@ export function ReviewerFinder() {
         }
       }, 80);
     } catch (err) {
-      dispatch(reviewerActions.setError(formatGithubError(err)));
+      dispatch(reviewerActions.setError(formatGithubError(err, rateLimit)));
     }
-  }, [blacklist, dispatch, login, repoFullName, stopTimer, trigger]);
+  }, [blacklist, dispatch, login, rateLimit, repoFullName, stopTimer, trigger]);
 
   return (
     <div>
@@ -167,6 +197,8 @@ export function ReviewerFinder() {
         blacklist, затем случайно выбираем ревьюера.
       </p>
 
+      {rateLimitText ? <div className="hint">{rateLimitText}</div> : null}
+
       <button
         className="button"
         type="button"
@@ -176,6 +208,12 @@ export function ReviewerFinder() {
       >
         {isFetching || state.status === "loading" ? "Ищем..." : "Найти ревьюера"}
       </button>
+
+      {!canSearch && repoFullName.trim() ? (
+        <div className="hint mt8">
+          repo должен быть в формате <b>owner/repo</b>
+        </div>
+      ) : null}
 
       {state.status === "error" && state.error ? (
         <div className="alert" role="alert">

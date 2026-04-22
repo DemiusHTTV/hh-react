@@ -3,11 +3,13 @@ import { githubApi } from "./githubApi";
 import { settingsReducer } from "./settingsSlice";
 import { setupSettingsPersistence } from "./persist";
 import { reviewerReducer } from "../features/reviewer/reviewerSlice";
+import { githubReducer } from "../features/github/githubSlice";
 
 export const store = configureStore({
   reducer: {
     settings: settingsReducer,
     reviewer: reviewerReducer,
+    github: githubReducer,
     [githubApi.reducerPath]: githubApi.reducer
   },
   middleware: (getDefaultMiddleware) =>

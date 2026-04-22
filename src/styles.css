@@ -137,6 +137,10 @@ body {
   line-height: 1.35;
 }
 
+.mt8 {
+  margin-top: 8px;
+}
+
 .alert {
   margin-top: 12px;
   border: 1px solid rgba(255, 120, 120, 0.35);
